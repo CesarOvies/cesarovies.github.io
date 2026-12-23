@@ -1,0 +1,229 @@
+@layer components {
+  /* Full-viewport non-interactive overlay host for 3D mascot + custom cursor */
+  #octocat-overlay {
+    position: fixed;
+    inset: 0;
+    inline-size: 100vw;
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 9999;
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:popover-open {
+      display: block;
+    }
+
+    &::backdrop {
+      display: none;
+    }
+  }
+
+  #octocat-canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  /* Custom architectural SVG pointer anchored at hotspot (0, 0) */
+  #octocat-cursor {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 28px;
+    block-size: 28px;
+    pointer-events: none;
+    will-change: transform;
+    transform-origin: 0 0;
+    opacity: 0;
+    transition: opacity 0.14s ease-out;
+
+    svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+    }
+
+    .cursor-glyph {
+      transform-origin: 0 0;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: scale 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+    }
+
+    .cursor-arrow-body {
+      fill: var(--text);
+      stroke: var(--surface);
+      stroke-width: 1.4;
+      stroke-linejoin: round;
+      transition: fill 0.14s ease-out, opacity 0.12s ease-out;
+    }
+
+    .cursor-dot {
+      fill: var(--accent);
+      transition: opacity 0.12s ease-out;
+    }
+
+    .cursor-ring {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 1.35;
+      opacity: 0.4;
+      transform-origin: 0 0;
+      transition: opacity 0.14s ease-out;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          opacity 0.14s ease-out,
+          scale 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+    }
+
+    .cursor-ibeam {
+      opacity: 0;
+      transition: opacity 0.12s ease-out;
+    }
+
+    .cursor-ibeam-casing {
+      fill: none;
+      stroke: var(--surface);
+      stroke-width: 3.2;
+      stroke-linecap: round;
+    }
+
+    .cursor-ibeam-core {
+      fill: none;
+      stroke: var(--text);
+      stroke-width: 1.4;
+      stroke-linecap: round;
+    }
+
+    &[data-cursor='pointer'] {
+      .cursor-arrow-body {
+        fill: var(--accent);
+      }
+
+      .cursor-ring {
+        opacity: 0.92;
+        scale: 1.65;
+      }
+    }
+
+    &[data-cursor='text'] {
+      .cursor-arrow-body,
+      .cursor-dot,
+      .cursor-ring {
+        opacity: 0;
+      }
+
+      .cursor-ibeam {
+        opacity: 1;
+      }
+    }
+
+    &[data-pressed='true'] .cursor-glyph {
+      scale: 0.86;
+    }
+  }
+
+  html.octocat-cursor-active #octocat-cursor[data-visible='true'] {
+    opacity: 1;
+  }
+
+  /* Hide native cursor only on fine-pointer hover devices once custom cursor is ready */
+  @media (hover: hover) and (pointer: fine) {
+    html.octocat-cursor-active,
+    html.octocat-cursor-active * {
+      cursor: none !important;
+    }
+
+    /* Fallback when Popover API is unavailable: restore native cursor over modal <dialog> */
+    html.octocat-cursor-active.octocat-dialog-fallback:has(dialog[open]),
+    html.octocat-cursor-active.octocat-dialog-fallback:has(dialog[open]) * {
+      cursor: auto !important;
+    }
+
+    html.octocat-cursor-active.octocat-dialog-fallback:has(dialog[open]) #octocat-overlay {
+      display: none !important;
+    }
+  }
+
+  /* Mascot toggle control in .header-actions (matches .theme-toggle) */
+  .mascot-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-block-size: 2.25rem;
+    padding-inline: 0.625rem;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition:
+      border-color 0.18s ease-out,
+      background-color 0.18s ease-out,
+      color 0.18s ease-out;
+
+    &:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-elevated);
+    }
+
+    &:active {
+      scale: 0.97;
+    }
+
+    svg {
+      inline-size: 1rem;
+      block-size: 1rem;
+      flex-shrink: 0;
+      transition: opacity 0.16s ease-out;
+    }
+
+    .mascot-dot {
+      inline-size: 0.375rem;
+      block-size: 0.375rem;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      transition:
+        background-color 0.16s ease-out,
+        opacity 0.16s ease-out;
+    }
+
+    &[aria-pressed='false'] {
+      color: var(--text-muted);
+
+      svg {
+        opacity: 0.45;
+      }
+
+      .mascot-dot {
+        background: var(--border-strong);
+        opacity: 0.7;
+      }
+    }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .mascot-toggle {
+      display: none;
+    }
+  }
+}

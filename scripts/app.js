@@ -1,3 +1,5 @@
+import { initOctocatCursor } from './cursor/cursor-controller.js';
+
 const CACHE_KEY = 'cesarovies:github-repos-v1';
 const CACHE_TTL_MS = 20 * 60 * 1000;
 const THEME_KEY = 'color-scheme';
@@ -820,6 +822,10 @@ async function init() {
   initRevealObserver();
   initSpotlight();
   initControls();
+  initOctocatCursor({
+    toggleButton: document.getElementById('mascot-toggle'),
+    dialogEl: els.dialog,
+  });
 
   try {
     const [snapshotRes, configRes] = await Promise.all([
