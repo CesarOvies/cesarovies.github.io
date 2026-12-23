@@ -1,0 +1,10 @@
+{
+  "username": "CesarOvies",
+  "exclude": ["cesarovies.github.io", "CesarOvies", "Magma3-contributions"],
+  "featured": ["epg", "FluiStream", "GitCommitMigrator"],
+  "overrides": {
+    "KMShare": {
+      "summary": "Solução multiplataforma (Windows, Linux e macOS) em .NET 10 para compartilhamento de mouse, teclado (KVM virtual) e arquivos criptografados 100% em user-space com resiliência a VPNs."
+    }
+  }
+}
